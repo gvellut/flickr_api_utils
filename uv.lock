@@ -1,12 +1,16 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
-    "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'",
-    "platform_release < '20.0' and sys_platform == 'darwin'",
-    "platform_release >= '22.0' and sys_platform == 'darwin'",
+    "platform_release >= '20' and platform_release < '22' and sys_platform == 'darwin'",
+    "platform_release < '20' and sys_platform == 'darwin'",
+    "platform_release >= '22' and sys_platform == 'darwin'",
     "sys_platform != 'darwin'",
 ]
+
+[options]
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer-span = "P7D"
 
 [[package]]
 name = "addict"
@@ -40,14 +44,14 @@ name = "cgmetadata"
 version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-avfoundation", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-avfoundation", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-corelocation", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-corelocation", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-quartz", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-quartz", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22' or sys_platform != 'darwin'" },
+    { name = "pyobjc-framework-avfoundation", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22' and sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-avfoundation", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22' or sys_platform != 'darwin'" },
+    { name = "pyobjc-framework-corelocation", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22' and sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-corelocation", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22' or sys_platform != 'darwin'" },
+    { name = "pyobjc-framework-quartz", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22' and sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-quartz", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22' or sys_platform != 'darwin'" },
     { name = "rich" },
     { name = "utitools" },
     { name = "wheel" },
@@ -292,8 +296,8 @@ name = "pyobjc-core"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'",
-    "platform_release < '20.0' and sys_platform == 'darwin'",
+    "platform_release >= '20' and platform_release < '22' and sys_platform == 'darwin'",
+    "platform_release < '20' and sys_platform == 'darwin'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/48/d9/a13566ce8914746557b9e8637a5abe1caae86ed202b0fb072029626b8bb1/pyobjc-core-9.2.tar.gz", hash = "sha256:d734b9291fec91ff4e3ae38b9c6839debf02b79c07314476e87da8e90b2c68c3", size = 923758, upload-time = "2023-06-07T08:33:03.348Z" }
 
@@ -302,7 +306,7 @@ name = "pyobjc-core"
 version = "12.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '22.0' and sys_platform == 'darwin'",
+    "platform_release >= '22' and sys_platform == 'darwin'",
     "sys_platform != 'darwin'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/b8/b6/d5612eb40be4fd5ef88c259339e6313f46ba67577a95d86c3470b951fce0/pyobjc_core-12.1.tar.gz", hash = "sha256:2bb3903f5387f72422145e1466b3ac3f7f0ef2e9960afa9bcd8961c5cbf8bd21", size = 1000532, upload-time = "2025-11-14T10:08:28.292Z" }
@@ -318,15 +322,15 @@ name = "pyobjc-framework-avfoundation"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'",
-    "platform_release < '20.0' and sys_platform == 'darwin'",
+    "platform_release >= '20' and platform_release < '22' and sys_platform == 'darwin'",
+    "platform_release < '20' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-coreaudio", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-coremedia", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-quartz", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-coreaudio", version = "9.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-coremedia", version = "9.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-quartz", version = "9.2", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9f/0c/f91c9bf84a1f175685c65e3d2b4893f88f41cf12b6d5da03cf00b627e34f/pyobjc-framework-AVFoundation-9.2.tar.gz", hash = "sha256:ecf0db71abad6baf127e454e9995adf372249ec6b99e3ede8b6149460ee39c35", size = 785336, upload-time = "2023-06-07T08:36:50.871Z" }
 wheels = [
@@ -340,15 +344,15 @@ name = "pyobjc-framework-avfoundation"
 version = "12.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '22.0' and sys_platform == 'darwin'",
+    "platform_release >= '22' and sys_platform == 'darwin'",
     "sys_platform != 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-coreaudio", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-coremedia", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-quartz", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-coreaudio", version = "12.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-coremedia", version = "12.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-quartz", version = "12.1", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/cd/42/c026ab308edc2ed5582d8b4b93da6b15d1b6557c0086914a4aabedd1f032/pyobjc_framework_avfoundation-12.1.tar.gz", hash = "sha256:eda0bb60be380f9ba2344600c4231dd58a3efafa99fdc65d3673ecfbb83f6fcb", size = 310047, upload-time = "2025-11-14T10:09:40.069Z" }
 wheels = [
@@ -363,11 +367,11 @@ name = "pyobjc-framework-cocoa"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'",
-    "platform_release < '20.0' and sys_platform == 'darwin'",
+    "platform_release >= '20' and platform_release < '22' and sys_platform == 'darwin'",
+    "platform_release < '20' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/38/91/c54fdffda6d7cfad67ff617f19001163658d50bc72376d1584e691cf4895/pyobjc-framework-Cocoa-9.2.tar.gz", hash = "sha256:efd78080872d8c8de6c2b97e0e4eac99d6203a5d1637aa135d071d464eb2db53", size = 6170134, upload-time = "2023-06-07T09:14:13.129Z" }
 
@@ -376,11 +380,11 @@ name = "pyobjc-framework-cocoa"
 version = "12.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '22.0' and sys_platform == 'darwin'",
+    "platform_release >= '22' and sys_platform == 'darwin'",
     "sys_platform != 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/02/a3/16ca9a15e77c061a9250afbae2eae26f2e1579eb8ca9462ae2d2c71e1169/pyobjc_framework_cocoa-12.1.tar.gz", hash = "sha256:5556c87db95711b985d5efdaaf01c917ddd41d148b1e52a0c66b1a2e2c5c1640", size = 2772191, upload-time = "2025-11-14T10:13:02.069Z" }
 wheels = [
@@ -395,12 +399,12 @@ name = "pyobjc-framework-coreaudio"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'",
-    "platform_release < '20.0' and sys_platform == 'darwin'",
+    "platform_release >= '20' and platform_release < '22' and sys_platform == 'darwin'",
+    "platform_release < '20' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/51/43/d15c986e635066db113bd6a1f6d99857bd88ac46bf70f619b2cdff8362f3/pyobjc-framework-CoreAudio-9.2.tar.gz", hash = "sha256:7b8e32e073b04896850c971a9e4c5afaf9f3343b8e525bb23f50a360c587cf87", size = 123210, upload-time = "2023-06-07T09:15:34.64Z" }
 
@@ -409,12 +413,12 @@ name = "pyobjc-framework-coreaudio"
 version = "12.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '22.0' and sys_platform == 'darwin'",
+    "platform_release >= '22' and sys_platform == 'darwin'",
     "sys_platform != 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/84/d1/0b884c5564ab952ff5daa949128c64815300556019c1bba0cf2ca752a1a0/pyobjc_framework_coreaudio-12.1.tar.gz", hash = "sha256:a9e72925fcc1795430496ce0bffd4ddaa92c22460a10308a7283ade830089fe1", size = 75077, upload-time = "2025-11-14T10:13:22.345Z" }
 wheels = [
@@ -429,12 +433,12 @@ name = "pyobjc-framework-corelocation"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'",
-    "platform_release < '20.0' and sys_platform == 'darwin'",
+    "platform_release >= '20' and platform_release < '22' and sys_platform == 'darwin'",
+    "platform_release < '20' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ce/f4/e2a190a76bca21a435b59d467f9d1b53e5f6225a2a773accba3d2bb46077/pyobjc-framework-CoreLocation-9.2.tar.gz", hash = "sha256:a6a59e6d1297f84c99dfa9f4ac3927af2fc851b6a1999617f5c159571f885c43", size = 88391, upload-time = "2023-06-07T09:17:43.72Z" }
 wheels = [
@@ -448,12 +452,12 @@ name = "pyobjc-framework-corelocation"
 version = "12.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '22.0' and sys_platform == 'darwin'",
+    "platform_release >= '22' and sys_platform == 'darwin'",
     "sys_platform != 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/cc/79/b75885e0d75397dc2fe1ed9ca80be2b64c18b817f5fb924277cb1bf7b163/pyobjc_framework_corelocation-12.1.tar.gz", hash = "sha256:3674e9353f949d91dde6230ad68f6d5748a7f0424751e08a2c09d06050d66231", size = 53511, upload-time = "2025-11-14T10:13:43.384Z" }
 wheels = [
@@ -468,12 +472,12 @@ name = "pyobjc-framework-coremedia"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'",
-    "platform_release < '20.0' and sys_platform == 'darwin'",
+    "platform_release >= '20' and platform_release < '22' and sys_platform == 'darwin'",
+    "platform_release < '20' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a9/2f/4131ac7b4a400b3767c40fb7f17f46d0caf8dc66b6ae400d1489fc596329/pyobjc-framework-CoreMedia-9.2.tar.gz", hash = "sha256:6345b47775aea573082e9a81bd52a3e19ce1a7d74f5064046909a8007e68dbe9", size = 169875, upload-time = "2023-06-07T09:19:18.563Z" }
 
@@ -482,12 +486,12 @@ name = "pyobjc-framework-coremedia"
 version = "12.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '22.0' and sys_platform == 'darwin'",
+    "platform_release >= '22' and sys_platform == 'darwin'",
     "sys_platform != 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/da/7d/5ad600ff7aedfef8ba8f51b11d9aaacdf247b870bd14045d6e6f232e3df9/pyobjc_framework_coremedia-12.1.tar.gz", hash = "sha256:166c66a9c01e7a70103f3ca44c571431d124b9070612ef63a1511a4e6d9d84a7", size = 89566, upload-time = "2025-11-14T10:13:49.788Z" }
 wheels = [
@@ -502,9 +506,9 @@ name = "pyobjc-framework-coreservices"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-fsevents", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22'" },
+    { name = "pyobjc-framework-fsevents" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c0/6d/7f42e55281194169d4d41e97fd1aa2a761fe408b1f740576bcbf3c29faab/pyobjc-framework-CoreServices-9.2.tar.gz", hash = "sha256:cc0287dccc7089ad13b0a44472d7fc1ce804f06ea1f4c44c5a7c5c9eb8388d72", size = 865161, upload-time = "2023-06-07T09:24:10.603Z" }
 wheels = [
@@ -518,10 +522,10 @@ name = "pyobjc-framework-fsevents"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22'" },
+    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22'" },
+    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/6e/95/77856ae09f6162e7ce670f2f8b7e2c7225365f16ca1ff5f29f60f9d4cf15/pyobjc-framework-FSEvents-9.2.tar.gz", hash = "sha256:910d3b3ae041a2a8f5bcb66749d705107ded384f9823ba44c54664a0c3ee9a65", size = 27444, upload-time = "2023-06-07T09:28:29.413Z" }
 wheels = [
@@ -535,12 +539,12 @@ name = "pyobjc-framework-quartz"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'",
-    "platform_release < '20.0' and sys_platform == 'darwin'",
+    "platform_release >= '20' and platform_release < '22' and sys_platform == 'darwin'",
+    "platform_release < '20' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/49/52/a56bbd76bba721f49fa07d34ac962414b95eb49a9b941fe4d3761f3e6934/pyobjc-framework-Quartz-9.2.tar.gz", hash = "sha256:f586183b9b9ef7f165f0444a7b714ed965d79f6e92617caaf869150dcfd5a72b", size = 3905351, upload-time = "2023-06-07T10:06:13.765Z" }
 
@@ -549,12 +553,12 @@ name = "pyobjc-framework-quartz"
 version = "12.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "platform_release >= '22.0' and sys_platform == 'darwin'",
+    "platform_release >= '22' and sys_platform == 'darwin'",
     "sys_platform != 'darwin'",
 ]
 dependencies = [
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' or sys_platform != 'darwin'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/94/18/cc59f3d4355c9456fc945eae7fe8797003c4da99212dd531ad1b0de8a0c6/pyobjc_framework_quartz-12.1.tar.gz", hash = "sha256:27f782f3513ac88ec9b6c82d9767eef95a5cf4175ce88a1e5a65875fee799608", size = 3159099, upload-time = "2025-11-14T10:21:24.31Z" }
 wheels = [
@@ -569,10 +573,10 @@ name = "pyobjc-framework-uniformtypeidentifiers"
 version = "9.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '20.0' and platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22'" },
+    { name = "pyobjc-framework-cocoa", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22'" },
+    { name = "pyobjc-framework-cocoa", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/51/83/c5af99327381c85787d54f8d71573741e658d12e114d6f97cf98af9824b5/pyobjc-framework-UniformTypeIdentifiers-9.2.tar.gz", hash = "sha256:dd5a4c64018f28abdc0232b2d50cb3cd9a46b9175effffb7ac958abc27f412a8", size = 17710, upload-time = "2023-06-07T10:12:33.24Z" }
 wheels = [
@@ -697,10 +701,10 @@ name = "utitools"
 version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22.0' and sys_platform == 'darwin'" },
-    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "9.2", source = { registry = "https://pypi.org/simple" }, marker = "platform_release < '22' and sys_platform == 'darwin'" },
+    { name = "pyobjc-core", version = "12.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_release >= '22' and sys_platform == 'darwin'" },
     { name = "pyobjc-framework-coreservices", marker = "sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-uniformtypeidentifiers", marker = "platform_release >= '20.0' and sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-uniformtypeidentifiers", marker = "platform_release >= '20' and sys_platform == 'darwin'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e9/14/36b76591c7f9025e91b1af5b4544fc91a0b6e54ac0627d301253372701fa/utitools-0.4.0.tar.gz", hash = "sha256:71a7303ac26094f597999ae31848a1864ffffe3e049396459aa1458defdbaf71", size = 28166, upload-time = "2025-08-09T12:05:45.925Z" }
 wheels = [

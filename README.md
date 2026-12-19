@@ -39,7 +39,7 @@ flickr-api-utils --help
 
 ### Command Groups
 
-- **photo**: Photo management (download, replace, search, correct dates)
+- **photo**: Photo management (download, replace, search, correct dates, cache Flickr EXIF)
 - **album**: Album management (list, create, delete, reorder)
 - **upload**: Upload photos to Flickr (complete workflow, resume, diff)
 - **local**: Local file operations (crop images, copy from SD card)
@@ -65,6 +65,26 @@ python -m flickr_api_utils upload complete \
 # Crop images to 4:3 aspect ratio
 python -m flickr_api_utils local crop43 ./input ./output
 ```
+
+### Cache Flickr EXIF
+
+`photo exif` reads `photos.photo_id` from a `flickr_maps` photo backup in read-only
+mode. It saves the original XML in `flickr_exif(image_id, raw_xml)`, the same
+format as `flickr-img exif`. Each successful response is committed immediately.
+Rerunning skips existing IDs.
+
+```bash
+python -m flickr_api_utils photo exif \
+  --input-db ./flickr.sqlite3 --output-db ./flickr-exif.sqlite
+```
+
+The options override `FAU_PHOTOS_DB` and `FAU_EXIF_DB`, respectively. To use
+both paths from the project `.env`, launch **photo exif** in VS Code or run
+`uv run --env-file .env python -m flickr_api_utils photo exif`.
+
+Requests start at least 1.1 seconds apart. Missing or inaccessible photos are
+skipped. Transient errors get up to three retries with a five-second delay.
+HTTP 429 stops the run and preserves previously saved responses.
 
 ### Accepting Flickr URLs
 

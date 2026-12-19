@@ -2,6 +2,7 @@ from datetime import datetime
 from fnmatch import fnmatch
 import logging
 import os
+from pathlib import Path
 import re
 import shutil
 
@@ -12,6 +13,7 @@ import requests
 
 from .api_auth import auth_flickr
 from .base import CatchAllExceptionsCommand
+from .flickr_exif import cache_flickr_exif
 from .flickr_utils import format_tags, get_photos, get_photostream_photos
 from .url_utils import extract_album_id, extract_photo_id
 
@@ -22,6 +24,30 @@ logger = logging.getLogger(__name__)
 def photo():
     """Photo management commands."""
     pass
+
+
+@photo.command("exif", cls=CatchAllExceptionsCommand)
+@click.option(
+    "--input-db",
+    "-i",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    envvar="FAU_PHOTOS_DB",
+    show_envvar=True,
+    required=True,
+    help="SQLite photo backup created by flickr_maps backup photos.",
+)
+@click.option(
+    "--output-db",
+    "-o",
+    type=click.Path(dir_okay=False, writable=True, path_type=Path),
+    envvar="FAU_EXIF_DB",
+    show_envvar=True,
+    required=True,
+    help="SQLite cache of raw Flickr EXIF responses to create or update.",
+)
+def exif(input_db: Path, output_db: Path):
+    """Download Flickr EXIF for photos missing from the cache."""
+    cache_flickr_exif(input_db, output_db)
 
 
 @photo.command(cls=CatchAllExceptionsCommand)

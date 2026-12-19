@@ -13,7 +13,7 @@ def generate_random_string(length):
     return result_str
 
 
-def auth_flickr() -> flickrapi.FlickrAPI:
+def auth_flickr(*, use_cached_token: bool = False) -> flickrapi.FlickrAPI:
     with open("api_key.json") as f:
         flickr_key = Addict(json.load(f))
 
@@ -34,6 +34,11 @@ def auth_flickr() -> flickrapi.FlickrAPI:
             f"/537.36 (KHTML, like Gecko) Chrome/120.0.0.0v{v} Safari/537.3"
         }
     )
+
+    # FlickrAPI already signs requests with the cached token. For paced calls,
+    # avoid an extra checkToken request, which also clears the token on HTTP 429.
+    if use_cached_token and flickr.token_cache.token is not None:
+        return flickr
 
     if not flickr.token_valid(perms="write"):
         flickr.authenticate_via_browser(perms="write")

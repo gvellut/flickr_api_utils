@@ -1,4 +1,5 @@
 api_key.json
+.env
 .flickr
 oauth-tokens.sqlite
 .vscode
