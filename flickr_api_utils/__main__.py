@@ -6,6 +6,7 @@ import click
 import coloredlogs
 
 from .album import album
+from .backup.cli import backup
 from .local import local
 from .photo import photo
 from .upload import upload
@@ -18,13 +19,15 @@ def setup_logging(logger):
         level = logging.INFO
 
     coloredlogs.install(
-        level=level,
+        # Let the backup group enable debug logging on its own child logger.
+        level=logging.DEBUG,
         logger=logger,
         isatty=True,
         fmt="%(asctime)s %(levelname)-8s %(message)s",
         stream=sys.stdout,
         datefmt="%Y-%m-%d %H:%M:%S",
     )
+    logger.setLevel(level)
 
 
 @click.group(context_settings={"show_default": True})
@@ -36,6 +39,7 @@ def cli():
 
 cli.add_command(photo)
 cli.add_command(album)
+cli.add_command(backup)
 cli.add_command(local)
 cli.add_command(upload)
 

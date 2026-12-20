@@ -1,4 +1,4 @@
-"""Cache raw Flickr getExif responses for photos in a flickr_maps backup."""
+"""Cache raw Flickr getExif responses for photos in the SQLite photo backup."""
 
 from contextlib import closing
 import logging

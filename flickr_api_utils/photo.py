@@ -34,7 +34,7 @@ def photo():
     envvar="FAU_PHOTOS_DB",
     show_envvar=True,
     required=True,
-    help="SQLite photo backup created by flickr_maps backup photos.",
+    help="SQLite photo backup created by backup photo.",
 )
 @click.option(
     "--output-db",
