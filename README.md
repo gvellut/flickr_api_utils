@@ -41,7 +41,8 @@ flickr-api-utils --help
 
 - **backup** downloads photo and album metadata to SQLite and reads it back
 - **photo** manages photos, samples backup IDs and caches and matches Flickr EXIF
-- **album**: Album management (list, create, delete, reorder)
+- **flickr** downloads original photos listed in a backup subset CSV
+- **album** lists, downloads, creates, deletes and reorders albums
 - **upload**: Upload photos to Flickr (complete workflow, resume, diff)
 - **local** indexes EXIF, crops images and copies photos from an SD card
 
@@ -53,7 +54,7 @@ flickr-api-utils --help
 python -m flickr_api_utils album list
 
 # Download photos from an album
-python -m flickr_api_utils photo download \
+python -m flickr_api_utils album download \
   --album https://www.flickr.com/photos/user/albums/72177720318026202 \
   --output ./downloads
 
@@ -223,18 +224,35 @@ database. The summary counts Flickr IDs in each category and groups unmatched
 IDs by Flickr EXIF creation year, using `Unknown year` for missing or invalid
 dates. Use `--summary` to print the counts without writing a database.
 
+### Download originals from a backup subset
+
+Use the same `photo_id` CSV for downloading originals and testing EXIF matches.
+
+```bash
+flickr-api-utils photo backup subset --input-db flickr.sqlite3 -n 10 -o sample.csv
+flickr-api-utils flickr download -i sample.csv -o ./downloads
+```
+
+`flickr download` reads each ID once from `--input` and requests the signed
+Original URL from Flickr. It saves the original bytes and extension under
+`--output-dir` (default `./downloads`), for example `54828191514.JPG`.
+Rerunning skips existing JPEG and PNG originals by ID. Transient errors get
+up to three attempts. HTTP 429 stops the download so you can resume later.
+
 ### Accepting Flickr URLs
 
 Most commands that accept album or photo IDs also accept Flickr URLs. For example:
 
 ```bash
 # These are equivalent:
-python -m flickr_api_utils album delete 72157720209505213
-python -m flickr_api_utils photo download --album https://www.flickr.com/photos/o_0/albums/72157720209505213
+python -m flickr_api_utils album download --album 72157720209505213 --output ./downloads
+python -m flickr_api_utils album download --album https://www.flickr.com/photos/o_0/albums/72157720209505213 --output ./downloads
 
 # Photo URLs work too (with or without the /in/... suffix):
-python -m flickr_api_utils photo download --start-id https://www.flickr.com/photos/o_0/54828191514/in/dateposted/
-python -m flickr_api_utils photo download --start-id 54828191514
+python -m flickr_api_utils album download --album 72157720209505213 --output ./downloads \
+  --start-id https://www.flickr.com/photos/o_0/54828191514/in/dateposted/
+python -m flickr_api_utils album download --album 72157720209505213 --output ./downloads \
+  --start-id 54828191514
 ```
 
 ## Launch Upload with VSCode

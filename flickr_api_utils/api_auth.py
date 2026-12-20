@@ -1,17 +1,31 @@
 import json
 from pathlib import Path
 import random
+import re
 import string
 
 from addict import Dict as Addict
 import flickrapi
-from requests import Session
+from requests import HTTPError, Session
 
 
 def generate_random_string(length):
     letters = string.ascii_letters + string.digits
     result_str = "".join(random.choice(letters) for i in range(length))
     return result_str
+
+
+def flickr_error_code(error: Exception) -> int | None:
+    if isinstance(error, HTTPError) and error.response is not None:
+        return error.response.status_code
+    if isinstance(error, flickrapi.FlickrError):
+        # flickrapi reports HTTP errors in the message, API errors in .code.
+        if error.code is not None:
+            return error.code
+        match = re.search(r"Status code (\d+)", str(error))
+        if match:
+            return int(match[1])
+    return None
 
 
 def auth_flickr(

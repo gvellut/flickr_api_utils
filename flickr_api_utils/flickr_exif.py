@@ -3,7 +3,6 @@
 from contextlib import closing
 import logging
 from pathlib import Path
-import re
 import sqlite3
 from time import monotonic, sleep
 from xml.etree import ElementTree
@@ -12,7 +11,7 @@ import click
 from flickrapi import FlickrError
 import requests
 
-from .api_auth import auth_flickr
+from .api_auth import auth_flickr, flickr_error_code
 
 logger = logging.getLogger(__name__)
 
@@ -38,19 +37,6 @@ def _exif_text(raw: bytes, image_id: str) -> str:
     ):
         raise ValueError(f"Unexpected getExif response for photo {image_id}")
     return text
-
-
-def _error_code(error: Exception) -> int | None:
-    if isinstance(error, requests.HTTPError) and error.response is not None:
-        return error.response.status_code
-    if isinstance(error, FlickrError):
-        # flickrapi reports HTTP errors in the message, API errors in .code.
-        if error.code is not None:
-            return error.code
-        match = re.search(r"Status code (\d+)", str(error))
-        if match:
-            return int(match[1])
-    return None
 
 
 class ExifFetcher:
@@ -80,7 +66,7 @@ class ExifFetcher:
                 ElementTree.ParseError,
                 ValueError,
             ) as exc:
-                code = _error_code(exc)
+                code = flickr_error_code(exc)
                 # Missing photos and denied EXIF access are specific to this ID.
                 if code in (1, 2, 404, 410):
                     self.skipped += 1

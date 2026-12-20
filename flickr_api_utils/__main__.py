@@ -7,6 +7,7 @@ import coloredlogs
 
 from .album import album
 from .backup.cli import backup
+from .flickr import flickr
 from .local import local
 from .photo import photo
 from .upload import upload
@@ -40,6 +41,7 @@ def cli():
 cli.add_command(photo)
 cli.add_command(album)
 cli.add_command(backup)
+cli.add_command(flickr)
 cli.add_command(local)
 cli.add_command(upload)
 
