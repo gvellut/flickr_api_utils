@@ -40,10 +40,10 @@ flickr-api-utils --help
 ### Command Groups
 
 - **backup** downloads photo and album metadata to SQLite and reads it back
-- **photo**: Photo management (download, replace, search, correct dates, cache Flickr EXIF)
+- **photo** manages photos, samples backup IDs and caches and matches Flickr EXIF
 - **album**: Album management (list, create, delete, reorder)
 - **upload**: Upload photos to Flickr (complete workflow, resume, diff)
-- **local**: Local file operations (crop images, copy from SD card)
+- **local** indexes EXIF, crops images and copies photos from an SD card
 
 
 ### Examples
@@ -169,6 +169,59 @@ both paths from the project `.env`, launch **photo exif** in VS Code or run
 Requests start at least 1.1 seconds apart. Missing or inaccessible photos are
 skipped. Transient errors get up to three retries with a five-second delay.
 HTTP 429 stops the run and preserves previously saved responses.
+
+### Match Flickr photos to local files
+
+These commands work offline. To index a photo library, make sure the
+`exiftool` executable is on your `PATH`.
+
+```bash
+flickr-api-utils local exif --local-photo-folder /path/to/photos --db local-exif.sqlite
+flickr-api-utils photo backup subset --input-db flickr.sqlite3 -n 10 -o sample.csv
+flickr-api-utils photo match-exif --sample-csv sample.csv --confirm --summary
+flickr-api-utils photo match-exif --flickr-db flickr-exif.sqlite \
+  --local-db local-exif.sqlite --confirm -o match-exif.sqlite
+```
+
+`local exif` recursively indexes photos in `local_exif(relative_path, metadata,
+create_date)`. Paths are relative to the scanned folder. Use one index per
+folder. Existing indexes from `flickr-img local-exif` work in place. The command
+commits every batch (100 files by default, configurable with `--batch-size`).
+Rerunning skips indexed paths unless you pass `--force`. You can set
+`FAU_LOCAL_PHOTO_FOLDER` and `FAU_LOCAL_EXIF_DB` for the folder and index.
+
+`photo backup subset` draws up to `-n` distinct photos at random per UTC upload
+year from the backup (`--input-db` or `FAU_PHOTOS_DB`). The CSV has one
+`photo_id` column. Pass it to `photo match-exif` with `-i` or `--sample-csv`
+to check each listed ID once. IDs missing from the Flickr EXIF cache count as
+unmatched. Without a CSV, the matcher checks every ID in that cache.
+
+The matcher compares `ExifIFD:CreateDate` to the second, ignoring offsets
+and subseconds. This is the default and can also be selected with `--only-date`.
+`--confirm` checks `IFD0:Make` and `XMP-xmpMM:DocumentID` on every candidate,
+including a single match. Each value must agree after trimming and ignoring
+case, or be missing on both sides.
+
+| Match option | Environment variable | Default |
+| --- | --- | --- |
+| `--flickr-db` | `FAU_EXIF_DB` | `flickr-exif.sqlite` |
+| `--local-db` | `FAU_LOCAL_EXIF_DB` | `local-exif.sqlite` |
+| `-o`, `--output` | `FAU_MATCH_EXIF_DB` | `match-exif.sqlite` |
+
+The result database contains three tables. Both path columns retain the
+relative paths from the local index.
+
+| Table | Contents |
+| --- | --- |
+| `single_match(flickr_id, path)` | One row per Flickr photo with one candidate |
+| `multiple_match(flickr_id, path)` | One row per candidate for a Flickr photo with several matches |
+| `no_match(flickr_id)` | One row per Flickr photo without a candidate |
+
+If the output already exists, matching stops unless you use `--create` to
+append a timestamp before the extension or `--overwrite` to replace the entire
+database. The summary counts Flickr IDs in each category and groups unmatched
+IDs by Flickr EXIF creation year, using `Unknown year` for missing or invalid
+dates. Use `--summary` to print the counts without writing a database.
 
 ### Accepting Flickr URLs
 

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import fnmatch
 import logging
 import os
+from pathlib import Path
 import re
 import shlex
 import shutil
@@ -26,6 +27,42 @@ logger = logging.getLogger(__name__)
 def local():
     """Local file operations."""
     pass
+
+
+@local.command("exif", cls=CatchAllExceptionsCommand)
+@click.option(
+    "--local-photo-folder",
+    "-i",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    envvar="FAU_LOCAL_PHOTO_FOLDER",
+    show_envvar=True,
+    required=True,
+    help="Scan this folder recursively and store paths relative to it.",
+)
+@click.option(
+    "--db",
+    "--output-db",
+    "-o",
+    "db_path",
+    type=click.Path(dir_okay=False, path_type=Path),
+    envvar="FAU_LOCAL_EXIF_DB",
+    show_envvar=True,
+    required=True,
+    help="SQLite database to create or update for this photo folder.",
+)
+@click.option(
+    "--batch-size",
+    type=click.IntRange(min=1),
+    default=100,
+    show_default=True,
+    help="Maximum photos per ExifTool request and SQLite transaction.",
+)
+@click.option("-f", "--force", is_flag=True, help="Refresh previously saved EXIF.")
+def exif(local_photo_folder: Path, db_path: Path, batch_size: int, force: bool):
+    """Index local photos with ExifTool, skipping cached relative paths by default."""
+    from .local_exif import cache_local_exif
+
+    cache_local_exif(local_photo_folder, db_path, batch_size=batch_size, force=force)
 
 
 @local.command("crop43", cls=CatchAllExceptionsCommand)

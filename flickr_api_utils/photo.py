@@ -12,8 +12,10 @@ import piexif
 import requests
 
 from .api_auth import auth_flickr
+from .backup.subset import export_subset
 from .base import CatchAllExceptionsCommand
 from .flickr_exif import cache_flickr_exif
+from .flickr_match import match_exif_by_date
 from .flickr_utils import format_tags, get_photos, get_photostream_photos
 from .url_utils import extract_album_id, extract_photo_id
 
@@ -26,9 +28,9 @@ def photo():
     pass
 
 
-@photo.command("exif", cls=CatchAllExceptionsCommand)
-@click.option(
+backup_input = click.option(
     "--input-db",
+    "--db",
     "-i",
     type=click.Path(exists=True, dir_okay=False, path_type=Path),
     envvar="FAU_PHOTOS_DB",
@@ -36,6 +38,36 @@ def photo():
     required=True,
     help="SQLite photo backup created by backup photo.",
 )
+
+
+@photo.group("backup")
+def photo_backup():
+    """Select photos from the local Flickr backup."""
+
+
+@photo_backup.command("subset", cls=CatchAllExceptionsCommand)
+@backup_input
+@click.option(
+    "-n",
+    "--num-per-year",
+    type=click.IntRange(min=1),
+    required=True,
+    help="Maximum number of photos to draw per UTC upload year.",
+)
+@click.option(
+    "-o",
+    "--output",
+    type=click.Path(dir_okay=False, path_type=Path),
+    required=True,
+    help="Write the sampled photo IDs to this CSV.",
+)
+def subset(input_db: Path, num_per_year: int, output: Path):
+    """Randomly sample Flickr photo IDs by upload year."""
+    export_subset(input_db, output, num_per_year)
+
+
+@photo.command("exif", cls=CatchAllExceptionsCommand)
+@backup_input
 @click.option(
     "--output-db",
     "-o",
@@ -48,6 +80,80 @@ def photo():
 def exif(input_db: Path, output_db: Path):
     """Download Flickr EXIF for photos missing from the cache."""
     cache_flickr_exif(input_db, output_db)
+
+
+@photo.command("match-exif", cls=CatchAllExceptionsCommand)
+@click.option(
+    "--flickr-db",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    envvar="FAU_EXIF_DB",
+    show_envvar=True,
+    default=Path("flickr-exif.sqlite"),
+    help="SQLite cache produced by photo exif.",
+)
+@click.option(
+    "--local-db",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    envvar="FAU_LOCAL_EXIF_DB",
+    show_envvar=True,
+    default=Path("local-exif.sqlite"),
+    help="SQLite index produced by local exif.",
+)
+@click.option(
+    "--sample-csv",
+    "-i",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="Only check photo IDs from this photo backup subset CSV.",
+)
+@click.option(
+    "--only-date",
+    is_flag=True,
+    expose_value=False,
+    help="Match ExifIFD:CreateDate to the second (default).",
+)
+@click.option(
+    "--confirm",
+    is_flag=True,
+    help="Require Make and DocumentID to match or be absent on both sides.",
+)
+@click.option(
+    "--output",
+    "--output-db",
+    "-o",
+    type=click.Path(dir_okay=False, path_type=Path),
+    envvar="FAU_MATCH_EXIF_DB",
+    show_envvar=True,
+    default=Path("match-exif.sqlite"),
+    help="SQLite database for single, multiple and missing matches.",
+)
+@click.option("--create", is_flag=True, help="Add a timestamp if the output exists.")
+@click.option("--overwrite", is_flag=True, help="Replace the entire output database.")
+@click.option(
+    "--summary", is_flag=True, help="Print counts without writing a database."
+)
+def match_exif(
+    flickr_db: Path,
+    local_db: Path,
+    sample_csv: Path | None,
+    confirm: bool,
+    output: Path,
+    create: bool,
+    overwrite: bool,
+    summary: bool,
+):
+    """Find all local candidates for each Flickr ID and summarize missing matches."""
+    if create and overwrite:
+        raise click.UsageError("Use either --create or --overwrite, not both.")
+    counts = match_exif_by_date(
+        flickr_db,
+        local_db,
+        sample_csv,
+        confirm=confirm,
+        output=None if summary else output,
+        create=create,
+        overwrite=overwrite,
+    )
+    click.echo(counts)
 
 
 @photo.command(cls=CatchAllExceptionsCommand)
