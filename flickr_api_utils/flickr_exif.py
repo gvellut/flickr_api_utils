@@ -140,8 +140,15 @@ def cache_flickr_exif(input_db: Path, output_db: Path) -> None:
         if not pending:
             return
 
+        logger.info("Authenticating with Flickr")
         fetcher = ExifFetcher()
         for index, image_id in enumerate(pending, start=1):
+            if index == 1:
+                logger.info(
+                    "Requesting EXIF for photo %s (0/%d processed)",
+                    image_id,
+                    len(pending),
+                )
             text = fetcher.fetch(image_id)
             if text is not None:
                 db.execute(
