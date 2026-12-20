@@ -9,7 +9,6 @@ from flickrapi import FlickrError
 import requests
 
 from flickr_api_utils.album import album
-from flickr_api_utils.flickr import flickr
 from flickr_api_utils.photo import photo
 
 SIGNED = "https://live.staticflickr.com/1/12_secret_o.JPG?s=abc%2Bdef"
@@ -22,7 +21,7 @@ def response(status=200):
     return result
 
 
-class FlickrDownloadTests(unittest.TestCase):
+class PhotoDownloadTests(unittest.TestCase):
     def setUp(self):
         self.runner = CliRunner()
         self.enterContext(self.runner.isolated_filesystem())
@@ -44,7 +43,7 @@ class FlickrDownloadTests(unittest.TestCase):
 
     def invoke(self, *args, success=True):
         result = self.runner.invoke(
-            flickr, ["download", "-i", str(self.csv), *args], standalone_mode=False
+            photo, ["download", "-i", str(self.csv), *args], standalone_mode=False
         )
         self.assertEqual(result.exit_code == 0, success, result.exception)
         return str(result.exception)
@@ -104,7 +103,7 @@ class FlickrDownloadTests(unittest.TestCase):
 class AlbumDownloadTests(unittest.TestCase):
     def test_album_download_preserves_date_naming_and_inclusive_range(self):
         runner = CliRunner()
-        self.assertNotIn("download", photo.commands)
+        self.assertIsNot(album.commands["download"], photo.commands["download"])
         with (
             runner.isolated_filesystem(),
             patch("flickr_api_utils.album.auth_flickr") as auth,

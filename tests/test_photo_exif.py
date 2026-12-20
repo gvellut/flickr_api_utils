@@ -59,14 +59,16 @@ class PhotoExifTests(unittest.TestCase):
     def records(self, path="cache/exif.sqlite"):
         with closing(sqlite3.connect(path)) as db:
             return db.execute(
-                "SELECT image_id, raw_xml FROM flickr_exif ORDER BY image_id"
+                "SELECT image_id, raw_xml, status_code FROM flickr_exif "
+                "ORDER BY image_id"
             ).fetchall()
 
     def test_raw_xml_and_fully_cached_run(self):
         self.get_exif.side_effect = [xml("123"), xml("456")]
         self.invoke()
         self.assertEqual(
-            self.records(), [("123", xml("123").decode()), ("456", xml("456").decode())]
+            self.records(),
+            [("123", xml("123").decode(), None), ("456", xml("456").decode(), None)],
         )
         self.assertEqual(
             [call.kwargs["format"] for call in self.get_exif.call_args_list],
@@ -97,7 +99,7 @@ class PhotoExifTests(unittest.TestCase):
         self.assertIn("must be separate", error)
         self.client.assert_not_called()
 
-    def test_missing_and_inaccessible_photos_are_skipped_without_retry(self):
+    def test_missing_photo_is_cached_but_permission_denied_is_retried_next_run(self):
         self.get_exif.side_effect = [
             b'<rsp stat="fail"><err code="1" msg="Photo not found"/></rsp>',
             b'<rsp stat="fail"><err code="2" msg="Permission denied"/></rsp>',
@@ -108,7 +110,34 @@ class PhotoExifTests(unittest.TestCase):
             ["123", "456"],
         )
         self.sleep.assert_called_once_with(1.1)
-        self.assertEqual(self.records(), [])
+        self.assertEqual(self.records(), [("123", "", 3)])
+
+        self.get_exif.side_effect = [xml("456")]
+        self.invoke()
+        self.assertEqual(self.get_exif.call_count, 3)
+        self.assertEqual(self.get_exif.call_args.kwargs["photo_id"], "456")
+        self.assertEqual(
+            self.records(), [("123", "", 3), ("456", xml("456").decode(), None)]
+        )
+
+    def test_existing_cache_adds_status_and_preserves_saved_xml(self):
+        with closing(sqlite3.connect("old.sqlite", autocommit=True)) as db:
+            db.execute(
+                "CREATE TABLE flickr_exif (image_id TEXT PRIMARY KEY NOT NULL, "
+                "raw_xml TEXT NOT NULL)"
+            )
+            db.execute(
+                "INSERT INTO flickr_exif VALUES (?, ?)", ("123", xml("123").decode())
+            )
+
+        self.get_exif.side_effect = FlickrError("Photo not found", code=1)
+        self.invoke("--output-db", "old.sqlite")
+        self.assertEqual(
+            self.records("old.sqlite"),
+            [("123", xml("123").decode(), None), ("456", "", 3)],
+        )
+        self.invoke("--output-db", "old.sqlite")
+        self.get_exif.assert_called_once_with(photo_id="456", format="rest", timeout=60)
 
     def test_retry_limit_and_continue_after_bad_responses(self):
         self.get_exif.side_effect = [
@@ -124,7 +153,7 @@ class PhotoExifTests(unittest.TestCase):
             ["123", "123", "123", "123", "456"],
         )
         self.assertAlmostEqual(self.now, 16.1)
-        self.assertEqual(self.records(), [("456", xml("456").decode())])
+        self.assertEqual(self.records(), [("456", xml("456").decode(), None)])
 
     def test_rate_limit_stops_and_resume_skips_saved_photo(self):
         self.get_exif.side_effect = [
@@ -134,7 +163,7 @@ class PhotoExifTests(unittest.TestCase):
         ]
         self.assertIn("429", self.invoke(success=False))
         self.assertAlmostEqual(self.now, 6.1)
-        self.assertEqual(self.records(), [("123", xml("123").decode())])
+        self.assertEqual(self.records(), [("123", xml("123").decode(), None)])
         self.get_exif.side_effect = [xml("456")]
         self.invoke()
         self.assertEqual(self.get_exif.call_count, 4)

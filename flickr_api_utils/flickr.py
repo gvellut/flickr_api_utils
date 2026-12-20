@@ -14,7 +14,6 @@ import requests
 
 from .api_auth import auth_flickr, flickr_error_code
 from .backup.subset import read_subset
-from .base import CatchAllExceptionsCommand
 
 logger = logging.getLogger(__name__)
 
@@ -85,31 +84,7 @@ def _download_original(
     return False
 
 
-@click.group("flickr")
-def flickr():
-    """Work with Flickr originals."""
-
-
-@flickr.command("download", cls=CatchAllExceptionsCommand)
-@click.option(
-    "--input",
-    "-i",
-    "input_path",
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
-    required=True,
-    help="CSV with a photo_id column from photo backup subset.",
-)
-@click.option(
-    "--output-dir",
-    "--output",
-    "-o",
-    type=click.Path(file_okay=False, path_type=Path),
-    default=Path("downloads"),
-    show_default=True,
-    help="Directory for the original files, named by photo ID.",
-)
-def download(input_path: Path, output_dir: Path) -> None:
-    """Download signed Flickr originals for a subset, skipping cached files."""
+def download_originals(input_path: Path, output_dir: Path) -> None:
     ids = read_subset(input_path)
     if not ids:
         raise click.ClickException(f"No photos in {input_path}.")

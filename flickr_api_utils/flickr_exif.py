@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 CALL_INTERVAL = 1.1
 MAX_RETRIES = 3
 RETRY_DELAY = 5
+STATUS_PHOTO_NOT_FOUND = 3
 
 
 def _exif_text(raw: bytes, image_id: str) -> str:
@@ -47,7 +48,8 @@ class ExifFetcher:
         self.skipped = 0
         self.failed = 0
 
-    def fetch(self, image_id: str) -> str | None:
+    def fetch(self, image_id: str) -> tuple[str, int | None] | None:
+        """Return (raw_xml, status_code), or None to leave the ID uncached."""
         for attempt in range(MAX_RETRIES + 1):
             # Space request starts across photos and retries, including failures.
             delay = self.next_call - monotonic()
@@ -59,7 +61,7 @@ class ExifFetcher:
                 raw = self.flickr.photos.getExif(
                     photo_id=image_id, format="rest", timeout=60
                 )
-                return _exif_text(raw, image_id)
+                return _exif_text(raw, image_id), None
             except (
                 FlickrError,
                 requests.RequestException,
@@ -71,6 +73,9 @@ class ExifFetcher:
                 if code in (1, 2, 404, 410):
                     self.skipped += 1
                     logger.warning("Skipping photo %s (%s): %s", image_id, code, exc)
+                    # Only Flickr's "Photo not found" result should persist across runs.
+                    if code == 1:
+                        return "", STATUS_PHOTO_NOT_FOUND
                     return None
                 # Stop the batch immediately if Flickr limits further requests.
                 if code == 429:
@@ -111,14 +116,22 @@ def cache_flickr_exif(input_db: Path, output_db: Path) -> None:
         pending = dict.fromkeys(str(photo_id) for (photo_id,) in rows)
 
     output_db.parent.mkdir(parents=True, exist_ok=True)
-    # Commit each response immediately so an interrupted run can resume.
+    # Commit each cache entry immediately so an interrupted run can resume.
     with closing(sqlite3.connect(output_db, autocommit=True)) as db:
         db.execute(
             """CREATE TABLE IF NOT EXISTS flickr_exif (
                 image_id TEXT PRIMARY KEY NOT NULL,
-                raw_xml TEXT NOT NULL
+                raw_xml TEXT NOT NULL,
+                status_code INTEGER
             )"""
         )
+        # Older caches contain only successful responses, whose status stays NULL.
+        has_status = db.execute(
+            "SELECT 1 FROM pragma_table_info('flickr_exif') WHERE name = 'status_code'"
+        ).fetchone()
+        if has_status is None:
+            db.execute("ALTER TABLE flickr_exif ADD COLUMN status_code INTEGER")
+
         for (image_id,) in db.execute("SELECT image_id FROM flickr_exif"):
             pending.pop(image_id, None)
 
@@ -135,12 +148,13 @@ def cache_flickr_exif(input_db: Path, output_db: Path) -> None:
                     image_id,
                     len(pending),
                 )
-            text = fetcher.fetch(image_id)
-            if text is not None:
+            result = fetcher.fetch(image_id)
+            if result is not None:
                 db.execute(
-                    """INSERT INTO flickr_exif (image_id, raw_xml) VALUES (?, ?)
+                    """INSERT INTO flickr_exif (image_id, raw_xml, status_code)
+                       VALUES (?, ?, ?)
                        ON CONFLICT(image_id) DO NOTHING""",
-                    (image_id, text),
+                    (image_id, *result),
                 )
             if index % 100 == 0 or index == len(pending):
                 logger.info(

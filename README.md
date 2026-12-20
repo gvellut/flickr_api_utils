@@ -40,8 +40,7 @@ flickr-api-utils --help
 ### Command Groups
 
 - **backup** downloads photo and album metadata to SQLite and reads it back
-- **photo** manages photos, samples backup IDs and caches and matches Flickr EXIF
-- **flickr** downloads original photos listed in a backup subset CSV
+- **photo** manages photos, samples backup IDs, downloads originals and matches Flickr EXIF
 - **album** lists, downloads, creates, deletes and reorders albums
 - **upload**: Upload photos to Flickr (complete workflow, resume, diff)
 - **local** indexes EXIF, crops images and copies photos from an SD card
@@ -154,9 +153,17 @@ For summary output use `FAU_BACKUP_SUMMARY_OUTPUT`. Export commands accept
 ### Cache Flickr EXIF
 
 `photo exif` reads `photos.photo_id` from the SQLite backup in read-only mode.
-It saves the original XML in `flickr_exif(image_id, raw_xml)`, the same
-format as `flickr-img exif`. Each successful response is committed immediately.
-Rerunning skips existing IDs.
+It saves each result in `flickr_exif(image_id, raw_xml, status_code)` and
+commits it immediately. For existing caches, including those from `flickr-img exif`,
+the command adds `status_code` automatically without rebuilding the table.
+
+| Flickr result | `raw_xml` | `status_code` |
+| --- | --- | --- |
+| Success, including previously cached photos | Original EXIF XML | `NULL` |
+| Photo not found (Flickr error `1`) | Empty string | `3` |
+
+Rerunning skips all cached IDs, including photos marked as missing.
+Permission errors and other failures leave the ID uncached.
 
 ```bash
 python -m flickr_api_utils photo exif \
@@ -167,8 +174,8 @@ The options override `FAU_PHOTOS_DB` and `FAU_EXIF_DB`, respectively. To use
 both paths from the project `.env`, launch **photo exif** in VS Code or run
 `uv run --env-file .env python -m flickr_api_utils photo exif`.
 
-Requests start at least 1.1 seconds apart. Missing or inaccessible photos are
-skipped. Transient errors get up to three retries with a five-second delay.
+Requests start at least 1.1 seconds apart. Transient errors get up to three
+retries with a five-second delay.
 HTTP 429 stops the run and preserves previously saved responses.
 
 ### Match Flickr photos to local files
@@ -230,10 +237,10 @@ Use the same `photo_id` CSV for downloading originals and testing EXIF matches.
 
 ```bash
 flickr-api-utils photo backup subset --input-db flickr.sqlite3 -n 10 -o sample.csv
-flickr-api-utils flickr download -i sample.csv -o ./downloads
+flickr-api-utils photo download -i sample.csv -o ./downloads
 ```
 
-`flickr download` reads each ID once from `--input` and requests the signed
+`photo download` reads each ID once from `--input` and requests the signed
 Original URL from Flickr. It saves the original bytes and extension under
 `--output-dir` (default `./downloads`), for example `54828191514.JPG`.
 Rerunning skips existing JPEG and PNG originals by ID. Transient errors get

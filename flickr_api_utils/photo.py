@@ -12,6 +12,7 @@ import piexif
 from .api_auth import auth_flickr
 from .backup.subset import export_subset
 from .base import CatchAllExceptionsCommand
+from .flickr import download_originals
 from .flickr_exif import cache_flickr_exif
 from .flickr_match import match_exif_by_date
 from .flickr_utils import format_tags, get_photos, get_photostream_photos
@@ -62,6 +63,29 @@ def photo_backup():
 def subset(input_db: Path, num_per_year: int, output: Path):
     """Randomly sample Flickr photo IDs by upload year."""
     export_subset(input_db, output, num_per_year)
+
+
+@photo.command("download", cls=CatchAllExceptionsCommand)
+@click.option(
+    "--input",
+    "-i",
+    "input_path",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    required=True,
+    help="CSV with a photo_id column from photo backup subset.",
+)
+@click.option(
+    "--output-dir",
+    "--output",
+    "-o",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=Path("downloads"),
+    show_default=True,
+    help="Directory for the original files, named by photo ID.",
+)
+def download(input_path: Path, output_dir: Path) -> None:
+    """Download signed Flickr originals for a subset, skipping cached files."""
+    download_originals(input_path, output_dir)
 
 
 @photo.command("exif", cls=CatchAllExceptionsCommand)
