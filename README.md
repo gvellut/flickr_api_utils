@@ -174,9 +174,14 @@ The options override `FAU_PHOTOS_DB` and `FAU_EXIF_DB`, respectively. To use
 both paths from the project `.env`, launch **photo exif** in VS Code or run
 `uv run --env-file .env python -m flickr_api_utils photo exif`.
 
-Requests start at least 1.1 seconds apart. Transient errors get up to three
-retries with a five-second delay.
-HTTP 429 stops the run and preserves previously saved responses.
+Requests start at least 1.1 seconds apart. If Flickr reports that the service
+is unavailable (API error `201`), the command retries the same photo after
+waits of 5, 10, 20, 40 and 60 minutes. If the last retry also returns `201`,
+the run stops after 2 hours and 15 minutes of waiting. Saved rows are preserved
+and the affected photo remains uncached for the next run.
+
+Other transient errors get up to three retries with a five-second delay.
+HTTP 429 stops the run immediately.
 
 ### Match Flickr photos to local files
 

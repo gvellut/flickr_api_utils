@@ -2,13 +2,18 @@ from contextlib import closing
 from pathlib import Path
 import sqlite3
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from click.testing import CliRunner
 from flickrapi import FlickrError
 import requests
 
 from flickr_api_utils.photo import photo
+
+SERVICE_UNAVAILABLE = (
+    b'<rsp stat="fail"><err code="201" '
+    b'msg="Sorry, the Flickr API service is not currently available."/></rsp>'
+)
 
 
 def xml(image_id):
@@ -154,6 +159,39 @@ class PhotoExifTests(unittest.TestCase):
         )
         self.assertAlmostEqual(self.now, 16.1)
         self.assertEqual(self.records(), [("456", xml("456").decode(), None)])
+
+    def test_service_unavailable_retries_same_photo_and_resets_after_success(self):
+        self.get_exif.side_effect = [
+            SERVICE_UNAVAILABLE,
+            requests.Timeout(),
+            SERVICE_UNAVAILABLE,
+            xml("123"),
+            SERVICE_UNAVAILABLE,
+            xml("456"),
+        ]
+        self.invoke()
+        self.assertEqual(
+            [request.kwargs["photo_id"] for request in self.get_exif.call_args_list],
+            ["123"] * 4 + ["456"] * 2,
+        )
+        self.assertEqual(self.sleep.call_args_list[:3], [call(300), call(5), call(600)])
+        self.sleep.assert_called_with(300)
+        self.assertEqual(len(self.records()), 2)
+
+    def test_service_unavailable_after_hour_wait_stops_batch(self):
+        self.get_exif.side_effect = [SERVICE_UNAVAILABLE] * 6
+        error = self.invoke(success=False)
+        self.assertIn("201", error)
+        self.assertIn("123", error)
+        self.assertEqual(
+            self.sleep.call_args_list,
+            [call(300), call(600), call(1200), call(2400), call(3600)],
+        )
+        self.assertEqual(
+            [request.kwargs["photo_id"] for request in self.get_exif.call_args_list],
+            ["123"] * 6,
+        )
+        self.assertEqual(self.records(), [])
 
     def test_rate_limit_stops_and_resume_skips_saved_photo(self):
         self.get_exif.side_effect = [

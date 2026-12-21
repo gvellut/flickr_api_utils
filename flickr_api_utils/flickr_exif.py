@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 CALL_INTERVAL = 1.1
 MAX_RETRIES = 3
 RETRY_DELAY = 5
+SERVICE_UNAVAILABLE_RETRY_MINUTES = (5, 10, 20, 40, 60)
 STATUS_PHOTO_NOT_FOUND = 3
 
 
@@ -50,7 +51,9 @@ class ExifFetcher:
 
     def fetch(self, image_id: str) -> tuple[str, int | None] | None:
         """Return (raw_xml, status_code), or None to leave the ID uncached."""
-        for attempt in range(MAX_RETRIES + 1):
+        outage_delays = iter(SERVICE_UNAVAILABLE_RETRY_MINUTES)
+        transient_retries = 0
+        while True:
             # Space request starts across photos and retries, including failures.
             delay = self.next_call - monotonic()
             if delay > 0:
@@ -82,6 +85,23 @@ class ExifFetcher:
                     raise click.ClickException(
                         f"Flickr rate limit (429) after {self.calls} API calls."
                     ) from exc
+                # Back off on this photo during a Flickr outage. Stop the batch
+                # if the service is still unavailable after the longest wait.
+                if code == 201:
+                    minutes = next(outage_delays, None)
+                    if minutes is None:
+                        raise click.ClickException(
+                            f"Flickr service still unavailable (201) for photo "
+                            f"{image_id} after the final retry: {exc}"
+                        ) from exc
+                    logger.warning(
+                        "Flickr service unavailable (201). Retrying photo %s "
+                        "in %d minutes",
+                        image_id,
+                        minutes,
+                    )
+                    sleep(minutes * 60)
+                    continue
                 # Retry transport and XML errors, temporary Flickr failures,
                 # HTTP timeouts and server errors.
                 transient = (
@@ -91,10 +111,11 @@ class ExifFetcher:
                     raise click.ClickException(
                         f"Flickr getExif failed for {image_id} ({code}): {exc}"
                     ) from exc
-                if attempt == MAX_RETRIES:
+                if transient_retries == MAX_RETRIES:
                     self.failed += 1
                     logger.error("getExif failed for %s: %s", image_id, exc)
                     return None
+                transient_retries += 1
                 logger.warning(
                     "getExif failed for %s: %s. Retrying in %ds",
                     image_id,
