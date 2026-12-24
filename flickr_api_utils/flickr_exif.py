@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 CALL_INTERVAL = 1.1
 MAX_RETRIES = 3
 RETRY_DELAY = 5
+SERVICE_UNAVAILABLE_MESSAGE = "flickr api service is not currently available"
 SERVICE_UNAVAILABLE_RETRY_MINUTES = (5, 10, 20, 40, 60)
 STATUS_PHOTO_NOT_FOUND = 3
 
@@ -72,6 +73,27 @@ class ExifFetcher:
                 ValueError,
             ) as exc:
                 code = flickr_error_code(exc)
+                # Flickr reports the same outage under different codes, including 0.
+                # Back off on this photo and stop the batch after the longest wait.
+                if code == 201 or (
+                    isinstance(exc, FlickrError)
+                    and SERVICE_UNAVAILABLE_MESSAGE in str(exc).casefold()
+                ):
+                    code_label = f" ({code})" if code is not None else ""
+                    minutes = next(outage_delays, None)
+                    if minutes is None:
+                        raise click.ClickException(
+                            f"Flickr service still unavailable{code_label} for photo "
+                            f"{image_id} after the final retry: {exc}"
+                        ) from exc
+                    logger.warning(
+                        "Flickr service unavailable%s. Retrying photo %s in %d minutes",
+                        code_label,
+                        image_id,
+                        minutes,
+                    )
+                    sleep(minutes * 60)
+                    continue
                 # Missing photos and denied EXIF access are specific to this ID.
                 if code in (1, 2, 404, 410):
                     self.skipped += 1
@@ -85,23 +107,6 @@ class ExifFetcher:
                     raise click.ClickException(
                         f"Flickr rate limit (429) after {self.calls} API calls."
                     ) from exc
-                # Back off on this photo during a Flickr outage. Stop the batch
-                # if the service is still unavailable after the longest wait.
-                if code == 201:
-                    minutes = next(outage_delays, None)
-                    if minutes is None:
-                        raise click.ClickException(
-                            f"Flickr service still unavailable (201) for photo "
-                            f"{image_id} after the final retry: {exc}"
-                        ) from exc
-                    logger.warning(
-                        "Flickr service unavailable (201). Retrying photo %s "
-                        "in %d minutes",
-                        image_id,
-                        minutes,
-                    )
-                    sleep(minutes * 60)
-                    continue
                 # Retry transport and XML errors, temporary Flickr failures,
                 # HTTP timeouts and server errors.
                 transient = (

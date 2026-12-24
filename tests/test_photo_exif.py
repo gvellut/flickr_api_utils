@@ -178,6 +178,28 @@ class PhotoExifTests(unittest.TestCase):
         self.sleep.assert_called_with(300)
         self.assertEqual(len(self.records()), 2)
 
+    def test_outage_message_and_code_share_one_backoff_schedule(self):
+        self.get_exif.side_effect = [
+            SERVICE_UNAVAILABLE.replace(b'code="201"', b'code="0"'),
+            FlickrError("Service unavailable", code=201),
+            FlickrError("The Flickr API service is not currently available", code=99),
+            xml("123"),
+            xml("456"),
+        ]
+        with self.assertLogs("flickr_api_utils.flickr_exif", level="WARNING") as logs:
+            self.invoke()
+        self.assertIn("unavailable (0)", logs.output[0])
+        self.assertEqual(
+            self.sleep.call_args_list[:3], [call(300), call(600), call(1200)]
+        )
+        self.assertEqual(len(self.records()), 2)
+
+    def test_unrelated_code_zero_error_does_not_trigger_outage_retries(self):
+        self.get_exif.side_effect = FlickrError("Other error", code=0)
+        self.assertIn("Other error", self.invoke(success=False))
+        self.sleep.assert_not_called()
+        self.assertEqual(self.records(), [])
+
     def test_service_unavailable_after_hour_wait_stops_batch(self):
         self.get_exif.side_effect = [SERVICE_UNAVAILABLE] * 6
         error = self.invoke(success=False)
